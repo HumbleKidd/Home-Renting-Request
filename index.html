@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kyle's Premium Housing Portal - Mandeville</title>
+    <!-- Google Fonts for crisp, elegant typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #f2faf4 0%, #e5f6eb 50%, #f7faf8 100%);
+            --primary: #007749; /* Rich Jamaican Emerald Green */
+            --primary-light: #e6f6ee;
+            --accent: #ffb800; /* Vibrant Sun Gold */
+            --accent-light: #fff8e6;
+            --text-dark: #1a2e22;
+            --text-muted: #4a6653;
+            --card-bg: rgba(255, 255, 255, 0.9);
+            --border-color: rgba(0, 119, 73, 0.15);
+            --radius-lg: 24px;
+            --radius-md: 16px;
+            --shadow-sm: 0 4px 12px rgba(0, 77, 47, 0.04);
+            --shadow-md: 0 12px 32px rgba(0, 77, 47, 0.08);
+            --transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-dark);
+            min-height: 100vh;
+            line-height: 1.6;
+            padding: 20px 12px 80px 12px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+        }
+
+        /* Hero Header with Tactile Style */
+        header {
+            background: var(--card-bg);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-lg);
+            padding: 32px 24px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 24px;
+            position: relative;
+            overflow: hidden;
+            animation: slideDown 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 50%, var(--primary) 100%);
+        }
+
+        .badge-main {
+            background: var(--primary);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1.5px;
+            padding: 6px 16px;
+            border-radius: 50px;
+            display: inline-block;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 10px rgba(0, 119, 73, 0.2);
+        }
+
+        h1 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary);
+            line-height: 1.2;
+            margin-bottom: 8px;
+        }
+
+        .tagline {
+            font-size: 1.05rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        /* Mode Selector Navigation and Smooth Tabs */
+        .mode-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 24px;
+            background: rgba(0, 119, 73, 0.05);
+            padding: 6px;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-color);
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            padding: 16px 12px;
+            border-radius: calc(var(--radius-md) - 4px);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            text-align: center;
+        }
+
+        .mode-btn .icon {
+            font-size: 1.5rem;
+            transition: var(--transition);
+        }
+
+        .mode-btn.active {
+            background: white;
+            color: var(--primary);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .mode-btn.active .icon {
+            transform: scale(1.15) rotate(-5deg);
+        }
+
+        /* Smooth Tab Viewports */
+        .panels-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .panel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(20px);
+            transition: opacity 0.4s ease, transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.4s;
+            pointer-events: none;
+        }
+
+        .panel.active {
+            position: relative;
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            pointer-events: auto;
+        }
+
+        .card {
+            background: white;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: 0 16px 36px rgba(0, 77, 47, 0.12);
+        }
+
+        .card-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.3rem;
+            color: var(--primary);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 8px;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .tag-pill {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid rgba(0, 119, 73, 0.05);
+            transition: var(--transition);
+        }
+
+        .tag-pill:hover {
+            background: var(--accent-light);
+            color: #7a5c00;
+            transform: scale(1.02);
+        }
+
+        .story-text {
+            color: var(--text-dark);
+            font-size: 0.98rem;
+            margin-bottom: 14px;
+        }
+
+        .quote-box {
+            background: var(--accent-light);
+            border-left: 4px solid var(--accent);
+            padding: 16px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            font-size: 0.95rem;
+            font-style: italic;
+            color: #7a5c00;
+            margin: 16px 0;
+            line-height: 1.5;
+        }
+
+        .spec-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px dashed var(--border-color);
+            transition: var(--transition);
+        }
+
+        .spec-row:hover {
+            padding-left: 4px;
+            background: rgba(0, 119, 73, 0.02);
+        }
+
+        .spec-row:last-child {
+            border-bottom: none;
+        }
+
+        .spec-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .spec-value {
+            font-weight: 700;
+            color: var(--primary);
+            background: var(--primary-light);
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+        }
+
+        /* Interactive Dynamic Form Elements */
+        .rule-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .rule-item {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            animation: addRowAnim 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes addRowAnim {
+            from { opacity: 0; transform: scale(0.9) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .rule-number {
+            background: var(--accent);
+            color: var(--text-dark);
+            font-weight: 800;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+            box-shadow: 0 2px 6px rgba(255, 184, 0, 0.3);
+            transition: var(--transition);
+        }
+
+        .rule-input {
+            flex-grow: 1;
+            background: #fff;
+            border: 2px solid var(--border-color);
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            color: var(--text-dark);
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .rule-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 119, 73, 0.1);
+        }
+
+        .delete-btn {
+            background: #ffebe6;
+            border: none;
+            color: #ff3b30;
+            width: 36px;
+            height: 36px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: var(--transition);
+        }
+
+        .delete-btn:hover {
+            background: #ff3b30;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        .add-rule-trigger {
+            background: var(--primary-light);
+            border: 2px dashed var(--primary);
+            color: var(--primary);
+            padding: 14px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 12px;
+            transition: var(--transition);
+        }
+
+        .add-rule-trigger:hover {
+            background: var(--primary);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--text-dark);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-md);
+            font-size: 0.95rem;
+            outline: none;
+            background: white;
+            transition: var(--transition);
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 119, 73, 0.1);
+        }
+
+        .submit-zone {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: var(--radius-md);
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: var(--transition);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .btn-whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            background: #20ba5a;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(37, 211, 102, 0.35);
+        }
+
+        .btn-email {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-email:hover {
+            background: #005e3a;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 24px rgba(0, 119, 73, 0.35);
+        }
+
+        .direct-footer {
+            text-align: center;
+            margin-top: 16px;
+            background: var(--card-bg);
+            border: 2px dashed var(--border-color);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .direct-footer a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        /* Compact Contact Quick-Action Floating Launcher & Panel System */
+        .contact-hub-wrapper {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 12px;
+            z-index: 2000;
+        }
+
+        /* The Tiny Floating Contact Trigger Button Icon */
+        .contact-launcher-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: 3px solid white;
+            box-shadow: 0 8px 24px rgba(0, 119, 73, 0.3);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .contact-launcher-icon:hover {
+            transform: scale(1.1) rotate(-5deg);
+            background: #008f58;
+            box-shadow: 0 12px 28px rgba(0, 119, 73, 0.4);
+        }
+
+        /* Compact Options Popup Card */
+        .hub-popup-card {
+            background: white;
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 14px;
+            box-shadow: 0 12px 36px rgba(0, 0, 0, 0.15);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            min-width: 200px;
+            max-width: 240px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(15px) scale(0.95);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        /* Toggle State Class for Hub Popup */
+        .hub-popup-card.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        .hub-popup-card p {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-align: center;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed var(--border-color);
+            padding-bottom: 4px;
+        }
+
+        .hub-action-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: white;
+            transition: var(--transition);
+            cursor: pointer;
+            border: none;
+        }
+
+        .hub-btn-wa {
+            background: #25D366;
+        }
+
+        .hub-btn-wa:hover {
+            background: #20ba5a;
+            transform: translateX(-2px);
+        }
+
+        .hub-btn-call {
+            background: var(--primary);
+        }
+
+        .hub-btn-call:hover {
+            background: #005e3a;
+            transform: translateX(-2px);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    
+    <!-- Hero Branding Section -->
+    <header>
+        <span class="badge-main">Direct Landlord Portal</span>
+        <h1>Meet Kyle from Mandeville</h1>
+        <p class="tagline">Your Premium Housing Partner and Trusted Property Caretaker</p>
+    </header>
+
+    <!-- Strategy Tabs Navigation -->
+    <nav class="mode-selector">
+        <button class="mode-btn active" onclick="switchMode('housesitting')" id="btn-housesitting">
+            <span class="icon">🏡</span>
+            <span>House-Sitting & Care</span>
+        </button>
+        <button class="mode-btn" onclick="switchMode('renting')" id="btn-renting">
+            <span class="icon">🔑</span>
+            <span>Premium Renting</span>
+        </button>
+    </nav>
+
+    <!-- Navigation Panels Viewport Wrapper -->
+    <div class="panels-container">
+
+        <!-- MAIN STRATEGY: HOUSE SITTING & PROPERTY MANAGEMENT (ACTIVE DEFAULT) -->
+        <div id="panel-housesitting" class="panel active">
+            
+            <!-- Core Manifesto Card -->
+            <div class="card">
+                <div class="card-title"><span>📋</span> About My House-Sitting Request</div>
+                <p class="story-text">
+                    I am looking for a beautiful property to house-keep or house-sit while you are away living abroad or traveling. Under this professional setup, I don't pay standard monthly rent, but instead I act as your on-site home guardian, managing and treating your property as if it were my very own.
+                </p>
+                <p class="story-text">
+                    We all know the standard history with renters—they often don't treat people's places well because they don't own it. I am completely different.
+                </p>
+                <div class="quote-box">
+                    I know many homeowners living abroad worry constantly about their Jamaican properties, and sometimes you can't even trust family members to live there and care for it right. You never have to worry about that with me.
+                </div>
+                <p class="story-text">
+                    Living in and protecting your home is my highest priority. You will receive clear, timely updates exactly when you need them. You get ZERO transparency issues—everything is plain, honest, and straightforward. We can team up to maintain or execute any upgrades you want done around the estate while you're away!
+                </p>
+            </div>
+
+            <!-- Tenant Character Validation Stack -->
+            <div class="card">
+                <div class="card-title"><span>✨</span> My Profile & Character</div>
+                <div class="profile-grid">
+                    <div class="tag-pill">🌱 Humble & Quiet</div>
+                    <div class="tag-pill">🤝 Peaceful & Mature</div>
+                    <div class="tag-pill">💼 Full-Time Employed</div>
+                    <div class="tag-pill">📏 Straight-Forward</div>
+                </div>
+            </div>
+
+            <!-- Dynamic Rules Generator Application Form Box -->
+            <div class="card">
+                <div class="card-title"><span>⚙️</span> Your House Rules & Guidelines</div>
+                <p class="story-text" style="font-size: 0.92rem;">
+                    Are you an owner abroad? Add your specific requirements, caretaking policies, or rules below. Click the plus button to add as many as you need!
+                </p>
+                
+                <div class="rule-container" id="rules-engine-list">
+                    <!-- Row items dynamically render inside here -->
+                    <div class="rule-item" id="rule-row-1">
+                        <span class="rule-number">1</span>
+                        <input type="text" class="rule-input" placeholder="Enter an expectation, rule or policy..." value="Keep the yard clean and securely locked daily">
+                        <button class="delete-btn" onclick="removeRuleRow('rule-row-1')">✕</button>
+                    </div>
+                </div>
+
+                <button class="add-rule-trigger" onclick="addNewRuleRow()">
+                    <span>➕</span> Add Another Policy / Rule Box
+                </button>
+            </div>
+
+            <!-- Instant Response Trigger Framework -->
+            <div class="card">
+                <div class="card-title"><span>🚀</span> Send Agreement Proposal</div>
+                
+                <div class="form-group">
+                    <label for="sit-owner-name">Your Full Name</label>
+                    <input type="text" id="sit-owner-name" class="form-control" placeholder="Enter your name">
+                </div>
+                <div class="form-group">
+                    <label for="sit-property-loc">Property Location in Mandeville</label>
+                    <input type="text" id="sit-property-loc" class="form-control" placeholder="e.g., Bloomfield, Inglewood, etc.">
+                </div>
+
+                <div class="submit-zone">
+                    <button class="btn-action btn-whatsapp" onclick="processSubmission('whatsapp', 'housesitting')">
+                        <svg style="width:24px;height:24px" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91c0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23c-1.48 0-2.93-.4-4.19-1.15l-.3-.18l-3.12.82l.83-3.04l-.2-.32a8.188 8.188 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.13 0-.35.05-.54.26c-.19.21-.72.7-.72 1.72c0 1.01.74 1.99.84 2.13c.1.14 1.44 2.2 3.49 3.08c.49.21.87.34 1.17.43c.5.16.95.14 1.31.08c.4-.06 1.24-.51 1.41-.99c.18-.49.18-.91.13-.99c-.05-.08-.19-.13-.4-.23c-.21-.1-1.24-.61-1.43-.68c-.19-.08-.33-.11-.47.1c-.14.21-.54.68-.66.82c-.12.14-.24.16-.45.05c-.21-.1-.89-.33-1.69-1.05c-.62-.55-1.04-1.24-1.16-1.45c-.12-.21-.01-.32.09-.43c.1-.1.21-.24.32-.37c.1-.13.14-.22.21-.37c.07-.14.03-.27-.02-.37c-.05-.1-.47-1.13-.64-1.54c-.17-.4-.34-.35-.47-.35c-.12-.01-.26-.01-.4-.01Z"/></svg>
+                        Send Proposal to Kyle's WhatsApp
+                    </button>
+                    <button class="btn-action btn-email" onclick="processSubmission('email', 'housesitting')">
+                        <span>✉️</span> Submit Proposal via Email
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ALTERNATIVE STRATEGY: DIRECT PREMIUM LONG-TERM RENTAL -->
+        <div id="panel-renting" class="panel">
+            
+            <!-- Rental Overview Card -->
+            <div class="card">
+                <div class="card-title"><span>🔑</span> Premium Tenant Looking to Rent</div>
+                <p class="story-text">
+                    If you have a home available strictly for direct long-term renting instead of house-sitting, absolutely nothing changes regarding my care standards. I will keep your property as quiet, clean, and proper as possible while I humbly enjoy and protect your space.
+                </p>
+                <p class="story-text">
+                    I do not look for shared spaces. I require full personal privacy to ensure a peaceful living environment.
+                </p>
+            </div>
+
+            <!-- Exact Rental Parameters Card -->
+            <div class="card">
+                <div class="card-title"><span>📊</span> My Exact Rental Specs</div>
+                
+                <div class="spec-row">
+                    <span class="spec-label">Monthly Rent Budget</span>
+                    <span class="spec-value">$25,000 - $45,000 JMD</span>
+                </div>
+                <div class="spec-row">
+                    <span class="spec-label">Space Sizing</span>
+                    <span class="spec-value">1 Bedroom or 2 Bedrooms</span>
+                </div>
+                <div class="spec-row">
+                    <span class="spec-label">Sharing Layout</span>
+                    <span class="spec-value">Nothing Shared (Entirely Private)</span>
+                </div>
+                <div class="spec-row">
+                    <span class="spec-label">Preferred Location</span>
+                    <span class="spec-value">Mandeville Area</span>
+                </div>
+            </div>
+
+            <!-- Landlord Form Response Architecture -->
+            <div class="card">
+                <div class="card-title"><span>🏠</span> Submit Your Rental Space</div>
+                
+                <div class="form-group">
+                    <label for="rent-owner-name">Owner / Property Manager Name</label>
+                    <input type="text" id="rent-owner-name" class="form-control" placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="rent-details">Property Layout & Price (JMD)</label>
+                    <input type="text" id="rent-details" class="form-control" placeholder="e.g., 1 Bed Flat in Mandeville - $35,000">
+                </div>
+                <div class="form-group">
+                    <label for="rent-rules">Your Basic Terms or Restrictions</label>
+                    <input type="text" id="rent-rules" class="form-control" placeholder="e.g., No pets allowed inside / Deposit rules">
+                </div>
+
+                <div class="submit-zone">
+                    <button class="btn-action btn-whatsapp" onclick="processSubmission('whatsapp', 'renting')">
+                        <svg style="width:24px;height:24px" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21c5.46 0 9.91-4.45 9.91-9.91c0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23c-1.48 0-2.93-.4-4.19-1.15l-.3-.18l-3.12.82l.83-3.04l-.2-.32a8.188 8.188 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24M8.53 7.33c-.13 0-.35.05-.54.26c-.19.21-.72.7-.72 1.72c0 1.01.74 1.99.84 2.13c.1.14 1.44 2.2 3.49 3.08c.49.21.87.34 1.17.43c.5.16.95.14 1.31.08c.4-.06 1.24-.51 1.41-.99c.18-.49.18-.91.13-.99c-.05-.08-.19-.13-.4-.23c-.21-.1-1.24-.61-1.43-.68c-.19-.08-.33-.11-.47.1c-.14.21-.54.68-.66.82c-.12.14-.24.16-.45.05c-.21-.1-.89-.33-1.69-1.05c-.62-.55-1.04-1.24-1.16-1.45c-.12-.21-.01-.32.09-.43c.1-.1.21-.24.32-.37c.1-.13.14-.22.21-.37c.07-.14.03-.27-.02-.37c-.05-.1-.47-1.13-.64-1.54c-.17-.4-.34-.35-.47-.35c-.12-.01-.26-.01-.4-.01Z"/></svg>
+                        Send Rental Space via WhatsApp
+                    </button>
+                    <button class="btn-action btn-email" onclick="processSubmission('email', 'renting')">
+                        <span>✉️</span> Submit Rental Space via Email
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Base Contact Data Visibility Row -->
+    <div class="direct-footer">
+        Want to text directly? Call/WhatsApp Kyle at: <a href="tel:+18765813521">+1 (876) 581-3521</a>
+    </div>
+
+</div>
+
+<!-- Compact Intelligent Floating Contact Hub -->
+<div class="contact-hub-wrapper">
+    <!-- Mini Action Option Panel (Hidden until toggled or auto-prompted) -->
+    <div class="hub-popup-card" id="hub-menu">
+        <p>Connect with Kyle</p>
+        <a href="https://api.whatsapp.com/send?phone=18765813521&text=Hi%20Kyle%2C%20I%27m%20viewing%20your%20property%20portal%20and%20want%20to%20connect%21" target="_blank" class="hub-action-btn hub-btn-wa" onclick="autoCloseHub()">
+            💬 WhatsApp Chat
+        </a>
+        <a href="tel:+18765813521" class="hub-action-btn hub-btn-call" onclick="autoCloseHub()">
+            📞 Call Direct
+        </a>
+    </div>
+
+    <!-- Main Floating Interactive Icon Trigger Button -->
+    <button class="contact-launcher-icon" onclick="toggleContactHub(event)" id="hub-trigger" title="Contact Kyle">
+        📱
+    </button>
+</div>
+
+<!-- Interactive Engine Script Logic -->
+<script>
+    let ruleCounter = 1;
+
+    // Handle toggling the mini contact option panel on click
+    function toggleContactHub(event) {
+        event.stopPropagation();
+        const hubMenu = document.getElementById('hub-menu');
+        hubMenu.classList.toggle('show');
+    }
+
+    // Auto tuck panel away if clicking anywhere else or scrolling
+    function autoCloseHub() {
+        const hubMenu = document.getElementById('hub-menu');
+        if (hubMenu) {
+            hubMenu.classList.remove('show');
+        }
+    }
+
+    // Global listener array attachment for scroll and viewport clicks
+    window.addEventListener('scroll', autoCloseHub);
+    document.addEventListener('click', autoCloseHub);
+
+    // Switch between the active strategy tabs with premium motion handling
+    function switchMode(mode) {
+        const housesittingPanel = document.getElementById('panel-housesitting');
+        const rentingPanel = document.getElementById('panel-renting');
+        const housesittingBtn = document.getElementById('btn-housesitting');
+        const rentingBtn = document.getElementById('btn-renting');
+
+        if(mode === 'housesitting') {
+            rentingPanel.classList.remove('active');
+            rentingBtn.classList.remove('active');
+            
+            setTimeout(() => {
+                housesittingPanel.classList.add('active');
+                housesittingBtn.classList.add('active');
+            }, 50);
+        } else {
+            housesittingPanel.classList.remove('active');
+            housesittingBtn.classList.remove('active');
+            
+            setTimeout(() => {
+                rentingPanel.classList.add('active');
+                rentingBtn.classList.add('active');
+            }, 50);
+        }
+    }
+
+    // Appends a dynamic rule element row block with clean deletion features
+    function addNewRuleRow() {
+        ruleCounter++;
+        const container = document.getElementById('rules-engine-list');
+        
+        const rowDiv = document.createElement('div');
+        rowDiv.className = 'rule-item';
+        rowDiv.id = `rule-row-${ruleCounter}`;
+        
+        rowDiv.innerHTML = `
+            <span class="rule-number">${ruleCounter}</span>
+            <input type="text" class="rule-input" placeholder="Enter another expectation, rule or policy...">
+            <button class="delete-btn" onclick="removeRuleRow('rule-row-${ruleCounter}')">✕</button>
+        `;
+        
+        container.appendChild(rowDiv);
+        recalculateRuleNumbers();
+    }
+
+    // Safely removes a dynamic policy node and forces automatic list number recalculations
+    function removeRuleRow(rowId) {
+        const row = document.getElementById(rowId);
+        if (row) {
+            row.remove();
+            recalculateRuleNumbers();
+        }
+    }
+
+    // Loops over the current rules interface array and re-prints numbers accurately (Auto-Numbered)
+    function recalculateRuleNumbers() {
+        const rows = document.querySelectorAll('#rules-engine-list .rule-item');
+        rows.forEach((row, index) => {
+            const numLabel = row.querySelector('.rule-number');
+            if (numLabel) {
+                numLabel.textContent = index + 1;
+            }
+        });
+        ruleCounter = rows.length;
+    }
+
+    // Collects written inputs and formats data flawlessly for external transmission pipelines
+    function processSubmission(channel, strategyType) {
+        const targetPhone = "18765813521";
+        const fallbackEmail = "kylerichardsmandeville@gmail.com";
+        let dynamicMessageTemplate = "";
+
+        if (strategyType === 'housesitting') {
+            const ownerName = document.getElementById('sit-owner-name').value.trim() || "Property Owner";
+            const location = document.getElementById('sit-property-loc').value.trim() || "Mandeville Area";
+            
+            let policiesCompiledText = "";
+            const policyInputElements = document.querySelectorAll('#rules-engine-list .rule-input');
+            
+            policyInputElements.forEach((element, idx) => {
+                if(element.value.trim() !== "") {
+                    policiesCompiledText += `${idx + 1}. ${element.value.trim()}\n`;
+                }
+            });
+
+            if(policiesCompiledText === "") {
+                policiesCompiledText = "None specified yet.";
+            }
+
+            dynamicMessageTemplate = `HI KYLE,\n\nI saw your House-Sitting & Caretaker page. I have an exciting property opportunity for you!\n\n` +
+                                     `MY NAME: ${ownerName}\n` +
+                                     `PROPERTY LOCATION: ${location}\n\n` +
+                                     `OWNERSHIP RULES & POLICIES:\n${policiesCompiledText}\n` +
+                                     `Let's connect to discuss transparency, scheduling a physical walk-through, and updates!`;
+
+        } else {
+            const renterOwner = document.getElementById('rent-owner-name').value.trim() || "Property Owner";
+            const rentDetails = document.getElementById('rent-details').value.trim() || "Not specified";
+            const rentTerms = document.getElementById('rent-rules').value.trim() || "None specified";
+
+            dynamicMessageTemplate = `HI KYLE,\n\nI have a direct private rental home available that fits your budget specifications!\n\n` +
+                                     `OWNER NAME: ${renterOwner}\n` +
+                                     `PROPERTY/PRICE DETAILS: ${rentDetails}\n` +
+                                     `BASIC LEASE TERMS: ${rentTerms}\n\n` +
+                                     `I confirm this is a private space (nothing shared) and we can plan a safe walk-through viewing.`;
+        }
+
+        if (channel === 'whatsapp') {
+            const encodedText = encodeURIComponent(dynamicMessageTemplate);
+            const whatsappUrl = `https://api.whatsapp.com/send?phone=${targetPhone}&text=${encodedText}`;
+            window.open(whatsappUrl, '_blank');
+        } else {
+            const subjectLine = encodeURIComponent("Housing & Caretaker Proposal for Kyle");
+            const emailBody = encodeURIComponent(dynamicMessageTemplate);
+            const mailtoUrl = `mailto:${fallbackEmail}?subject=${subjectLine}&body=${emailBody}`;
+            window.location.href = mailtoUrl;
+        }
+    }
+</script>
+
+</body>
+</html>
